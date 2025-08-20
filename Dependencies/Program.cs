@@ -692,6 +692,7 @@ namespace Dependencies
 
     class Program
     {
+        static string copyDestination_;
         public static void PrettyPrinter(IPrettyPrintable obj)
         {
             obj.PrettyPrint();
@@ -780,6 +781,11 @@ namespace Dependencies
             Printer(Deps.GetModules);
         }
 
+        public static void CopyModules(PE Pe, Action<IPrettyPrintable> Printer, int recursion_depth = 0)
+        {
+            ModuleCopier.CopyModules(Pe.Filepath, copyDestination_);
+        }
+
         public static void DumpUsage()
         {
             string Usage = String.Join(Environment.NewLine,
@@ -800,6 +806,7 @@ namespace Dependencies
                 "  -imports : dump <FILE> imports",
                 "  -exports : dump <FILE> exports",
                 "  -modules : dump <FILE> resolved modules",
+                "  -copy=<FOLDER> : copy loaded modules to <FOLDER>",
                 "  -chain : dump <FILE> whole dependency chain"
 
             );
@@ -846,7 +853,8 @@ namespace Dependencies
                             { "modulerefs", "dump <FILE> modulerefs", v => command = DumpModuleReferences},
                             { "chain", "dump <FILE> whole dependency chain", v => command = DumpDependencyChain },
                             { "modules", "dump <FILE> resolved modules", v => command = DumpModules },
-						};
+                            { "copy=", "copy loaded modules to <FOLDER>", v => { copyDestination_ = v; command = CopyModules; } },
+                                                };
 
 			List<string> eps = opts.Parse(args);
 
